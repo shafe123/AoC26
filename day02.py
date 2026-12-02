@@ -50,17 +50,17 @@ def part_two(is_test=True):
     # 6 * (number of repeated current letter)
 
     total = 0
-    next_letter_jump = 5
+    next_letter_jump = len(pattern) # start with len(pattern) here for the first letter
     for letter in pattern:
         letter_count = program.count(letter)
         if letter_count == 0: # if we skip a letter, the next letter in the pattern is one closer
             next_letter_jump -= 1
             continue
         # multiply by 6 because going from r->r or b->b is 6 distance, could be len(pattern) too
-        letter_val = (letter_count - 1) * 6 # -1 here to account for the "next letter jump"
+        letter_val = (letter_count - 1) * len(pattern) # -1 here to account for the "next letter jump"
         total = total + letter_val + next_letter_jump # accumulate distance traveled
         print(f'{letter_val}, {next_letter_jump} for {letter}')
-        next_letter_jump = 5 # reset the next letter jump
-    return total + 1 # the plus one here accounts for the first r at the beginning
+        next_letter_jump = len(pattern) - 1 # reset the next letter jump
+    return total # the plus one here accounts for the first r at the beginning
 
 print(part_two(False))
