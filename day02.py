@@ -35,4 +35,32 @@ def part_one(is_test=True):
 
     return current_pos, jumps
 
-print(part_one(False))
+# print(part_one(False))
+
+def part_two(is_test=True):
+    data = get_lines(2, is_test)
+    program = data[0]
+    pattern = "rvbgyo" # this maximizes the distance per letter
+
+    # key intuition is that any 'program' simplifies down to 
+    # (distance from previous letter) + 6 * (number of repeated current letter)
+    # sum for each letter
+    # 
+    # exception is 'r' which is the first letter and will just be 
+    # 6 * (number of repeated current letter)
+
+    total = 0
+    next_letter_jump = 5
+    for letter in pattern:
+        letter_count = program.count(letter)
+        if letter_count == 0: # if we skip a letter, the next letter in the pattern is one closer
+            next_letter_jump -= 1
+            continue
+        # multiply by 6 because going from r->r or b->b is 6 distance, could be len(pattern) too
+        letter_val = (letter_count - 1) * 6 # -1 here to account for the "next letter jump"
+        total = total + letter_val + next_letter_jump # accumulate distance traveled
+        print(f'{letter_val}, {next_letter_jump} for {letter}')
+        next_letter_jump = 5 # reset the next letter jump
+    return total + 1 # the plus one here accounts for the first r at the beginning
+
+print(part_two(False))
