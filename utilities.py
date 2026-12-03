@@ -67,3 +67,28 @@ def separator(name=None):
 
 def prod(iterable):
     return reduce(operator.mul, iterable, 1)
+
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("day", type=int)
+
+    args = parser.parse_args()
+    if args.day:
+        day = args.day
+        with open(f'data/day{day:02d}.txt', 'w') as out_file:
+            out_file.write("")
+        with open(f'data/day{day:02d}_sample.txt', 'w') as out_file:
+            out_file.write("")
+        with open(f'day{day:02d}.py', 'w') as out_file:
+            out_file.write(f"""
+from utilities import *
+from collections import Counter
+
+def part_one(is_test=True):
+    data = get_lines({day}, is_test)
+
+print(part_one(True))
+            """)
+        
