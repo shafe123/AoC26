@@ -1,5 +1,5 @@
 from utilities import *
-from collections import Counter
+from itertools import chain
 
 
 def get_tree_dict(string_rep: list[list[str]]) -> dict[int, list[tuple[int, int]]]:
@@ -82,37 +82,54 @@ def check_parallelogram(start: tuple[int, int], over: int, down: int, grid: list
     bottom_left_coord = (start_row + over, start_col - down)
     bottom_right_coord = (start_row + down + over, start_col + over - down)
 
-    print(
-        f"Other coords for {start}:  {top_right_coord}, {bottom_left_coord}, {bottom_right_coord}"
-    )
+    # print(
+    #     f"Other coords for {start}:  {top_right_coord}, {bottom_left_coord}, {bottom_right_coord}"
+    # )
+
+    if any(
+        [
+            digit < 0 or digit > len(grid)
+            for digit in chain.from_iterable(
+                (top_right_coord, bottom_left_coord, bottom_right_coord)
+            )
+        ]
+    ):
+        # print("-- Outside bounds")
+        return tuple()
 
     try:
-        top_right = grid[start_row + down][start_col + over]
-        bottom_right = grid[start_row + down + over][start_col + over - down]
-        bottom_left = grid[start_row + over][start_col - down]
+        top_right = grid[top_right_coord[0]][top_right_coord[1]]
+        bottom_right = grid[bottom_right_coord[0]][bottom_right_coord[1]]
+        bottom_left = grid[bottom_left_coord[0]][bottom_left_coord[1]]
     except:
-        return False
+        # print("-- Index error")
+        return tuple()
 
-    return all(elem == "#" for elem in [top_right, bottom_right, bottom_left])
+    if not all([elem == "#" for elem in [top_right, bottom_right, bottom_left]]):
+        # print(f"-- Not all trees: {top_right}, {bottom_left}, {bottom_right}")
+        return tuple()
+
+    # print("-- Artificial tree found")
+    return tuple(sorted((start, top_right_coord, bottom_left_coord, bottom_right_coord)))
 
 
 def part_two(is_test=True):
     data = get_lines(3, is_test, split_str=True)
     tree_list = get_tree_list(data)  # type: ignore
 
-    total_squares = []
+    total_squares = set()
     for index, (row, col) in enumerate(tree_list):
         # iterate through each possible pairing to the right and down of current tree
         for other_row, other_col in tree_list[index + 1 :]:
             if other_col < col or other_row < row:
                 continue
-            if check_parallelogram((row, col), other_col - col, other_row - row, data):  # type: ignore
-                total_squares.append(((row, col), (other_row, other_col)))
-
-    # TODO:  need to find the unique sets of trees, I am double-counting occasionally.
+            result = check_parallelogram((row, col), other_col - col, other_row - row, data)  # type: ignore
+            if result:
+                total_squares.add(result)
 
     return total_squares
 
-result = part_two(True)
+
+result = part_two(False)
 print(result)
 print(len(result))
