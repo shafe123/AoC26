@@ -18,9 +18,18 @@ def part_one(is_test=True):
 
     min_sizes = []
     for original_line in data:
-        min_sizes.append(min_num_instructions(original_line))
+        min_sizes.append(min_num_instructions(original_line)) # type: ignore
 
     return sum(min_sizes), min_sizes
 
 
-print(part_one(False))
+# print(part_one(False))
+
+
+def part_two(is_test=True):
+    data = get_lines(4, is_test)
+    long_line = "".join(data) # type: ignore
+    return min_num_instructions(long_line)    
+
+
+print(part_two(False))
