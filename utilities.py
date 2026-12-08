@@ -71,24 +71,37 @@ def prod(iterable):
 
 if __name__ == "__main__":
     import argparse
+
     parser = argparse.ArgumentParser()
     parser.add_argument("day", type=int)
 
     args = parser.parse_args()
     if args.day:
         day = args.day
-        with open(f'data/day{day:02d}.txt', 'w') as out_file:
+        with open(f"data/day{day:02d}.txt", "w") as out_file:
             out_file.write("")
-        with open(f'data/day{day:02d}_sample.txt', 'w') as out_file:
+        with open(f"data/day{day:02d}_sample.txt", "w") as out_file:
             out_file.write("")
-        with open(f'day{day:02d}.py', 'w') as out_file:
+        with open(f"day{day:02d}.py", "w") as out_file:
             out_file.write(f"""
 from utilities import *
-from collections import Counter
 
 def part_one(is_test=True):
     data = get_lines({day}, is_test)
 
-print(part_one(True))
-            """)
-        
+def part_two(is_test=True):
+    data = get_lines({day}, is_test)
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("part", type=int)
+    parser.add_argument("-t", "--test", action="store_true")
+
+    args = parser.parse_args()
+    if args.part == 2:
+        print(part_two(args.test))
+    else:
+        print(part_one(args.test))
+""")
