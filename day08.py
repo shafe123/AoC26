@@ -20,6 +20,18 @@ def part_one(is_test=True):
     return password[start - 1 : start + length - 1]
 
 
+from math import isqrt
+
+
+def get_char_from_pos(seed, pos):
+    while pos >= len(seed):
+        # using the inverse triangle formula to reduce the index
+        # to its associated character
+        N = (isqrt(1 + 8 * (pos - len(seed))) - 1) // 2
+        pos = 2 * N - pos + len(seed) + N * (N + 1) // 2
+    return seed[pos]
+
+
 def part_two(is_test=True):
     data = get_lines(8, is_test)
     seed = str(data[0][6:])
@@ -28,20 +40,12 @@ def part_two(is_test=True):
     length = int(data[2][17:])  # type: ignore
     print(seed, start, length)
 
-    password = seed
-    step = 0
-    # I think I can delete the first step letters every iteration
-    while len(password) < start + length:
-        print(step)
-        print(password[:1], "", end="")  # discard
-        print(password[1:], "", end="")  # keep
-        print(password[0 : step + 1][::-1])  # add
-        password = password[1:] + password[0 : step + 1][::-1]
-        start -= 1
-        # print(f"New start: {start}")
-        step += 1
-    print(len(password))
-    return password[start - 1 : start + length - 1]
+    chars = [
+        get_char_from_pos(seed, index - 1 + 100000000000000)
+        for index in range(start, start + length)
+    ]
+    password = "".join(chars)
+    return password
 
 
 if __name__ == "__main__":
