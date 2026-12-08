@@ -89,6 +89,20 @@ from collections import Counter
 def part_one(is_test=True):
     data = get_lines({day}, is_test)
 
-print(part_one(True))
+def part_two(is_test=True):
+    data = get_lines({day}, is_test)
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("part", type=int)
+    parser.add_argument("-t", "--test", action="store_true")
+
+    args = parser.parse_args()
+    if args.part == 2:
+        print(part_two(args.test))
+    else:
+        print(part_one(args.test))
             """)
         
