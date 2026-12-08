@@ -65,6 +65,15 @@ def resolve_coords(node: Location, directory: dict[str, Location], depth) -> tup
 def part_two(is_test=True):
     data = get_lines(7, is_test)
 
+    # build all lines
+    location_lines = {}
+    for line in data:
+        location, rest = line.split(" ", 1)  # type: ignore
+        location_lines[location] = Location(location, rest)
+
+    # I am not a Gauss Jordan expert so I plan on following the inspiration here:
+    # https://www.reddit.com/r/adventofcode/s/9uD5mvPTzy
+
 
 if __name__ == "__main__":
     import argparse
