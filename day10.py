@@ -100,6 +100,57 @@ def split_sections(
 
 def part_two(is_test=True):
     data = get_lines(10, is_test)
+    all_sections = split_sections(data)  # type: ignore
+    counts = []
+    for section in all_sections:
+        starts, ends, mazes = [], [], []
+        for maze_entry in section:
+            for (start, end), maze in maze_entry.items():
+                starts.append(start)
+                ends.append(end)
+                mazes.append(maze)
+        counts.append(a_star_broadcast(tuple(starts), tuple(ends), mazes))
+    return prod(counts)
+
+
+def broadcast_step(positions, direction, mazes):
+    # robots blocked by a wall stay put
+    new_positions = []
+    for position, maze in zip(positions, mazes):
+        row, col = add_tuples(position, direction)
+        if maze[row][col] != "#":
+            new_positions.append((row, col))
+        else:
+            new_positions.append(position)
+    return tuple(new_positions)
+
+
+def broadcast_heuristic(positions, ends):
+    # we cannot overestimate the cost so the farthest robot is the max
+    return max(manhattan_distance(p, e) for p, e in zip(positions, ends))
+
+
+def a_star_broadcast(starts, ends, mazes):
+    # reframe the state as multiple starts / ends
+    best_g = {starts: 0}
+    to_visit = PriorityQueue()
+    # pretty much everything else stays the same
+    to_visit.put((broadcast_heuristic(starts, ends), 0, starts))
+
+    while not to_visit.empty():
+        _, g, positions = to_visit.get()
+        if positions == ends:
+            return g
+        if g > best_g.get(positions, 0):  # stale entries
+            continue
+
+        for direction in (1, 0), (0, 1), (-1, 0), (0, -1):  # down, right, up, left
+            neighbor = broadcast_step(positions, direction, mazes)
+            new_g = g + 1
+            if neighbor not in best_g or new_g < best_g[neighbor]:
+                best_g[neighbor] = new_g
+                f = new_g + broadcast_heuristic(neighbor, ends)
+                to_visit.put((f, new_g, neighbor))
 
 
 if __name__ == "__main__":
